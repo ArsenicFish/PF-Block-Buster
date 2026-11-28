@@ -8,9 +8,11 @@
 
 float ballSpeedX = 0;
 float ballSpeedY = 0;
+
 const int Rows = 8;
 const int Cols = 10;
 const int BALL_SIZE = 16;
+
 int lives = 3;
 bool gameOver = false;
 
@@ -24,19 +26,22 @@ enum KeyAction
     DOWN
 };
 
-const int MENU = 0;           // Menu screen
-const int PLAYING = 1;        // Game screen
-const int GAME_OVER = 2;      // Game over screen
+const int MENU = 0;
+const int PLAYING = 1;
+const int GAME_OVER = 2;
+
 int gameState = MENU;
 bool playerWon = false;
 
 KeyAction pressedKey = NONE;
 bool ballLaunched = false;
 
-bool checkBricks(float ballX, float ballY, int bricks[Rows][Cols], int& score);
+bool checkBricks(float ballX, float ballY,
+    int bricks[Rows][Cols], int& score);
 
 // Function to restart the game and reset all values
-bool restartGame(int bricks[Rows][Cols], int& score, float& paddleX, float& ballX, float& ballY)
+bool restartGame(int bricks[Rows][Cols], int& score,
+    float& paddleX, float& ballX, float& ballY)
 {
     lives = 3;
     gameOver = false;
@@ -56,18 +61,23 @@ bool restartGame(int bricks[Rows][Cols], int& score, float& paddleX, float& ball
         return false;
 
     int fileRows, fileCols;
-    file >> fileRows >> fileCols;
+
+    if (!(file >> fileRows >> fileCols))
+        return false;
+
+    if (fileRows != Rows || fileCols != Cols)
+        return false;
 
     // Load brick values from the file
     for (int r = 0; r < Rows; r++)
     {
         for (int c = 0; c < Cols; c++)
         {
-            file >> bricks[r][c];
+            if (!(file >> bricks[r][c]))
+                return false;
         }
     }
 
-    file.close();
     return true;
 }
 
@@ -76,11 +86,15 @@ void movePaddle(float& paddleX)
     // Move paddle using arrow keys or A and D
     if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Left) ||
         sf::Keyboard::isKeyPressed(sf::Keyboard::Key::A))
-        paddleX = paddleX - 8;
+    {
+        paddleX -= 8;
+    }
 
     if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Right) ||
         sf::Keyboard::isKeyPressed(sf::Keyboard::Key::D))
-        paddleX = paddleX + 8;
+    {
+        paddleX += 8;
+    }
 
     // Keep paddle inside the window boundaries
     if (paddleX < 0)
@@ -111,7 +125,8 @@ void launchBall()
     }
 }
 
-void moveBall(float& ballX, float& ballY, int bricks[Rows][Cols], int& score)
+void moveBall(float& ballX, float& ballY,
+    int bricks[Rows][Cols], int& score)
 {
     if (!ballLaunched)
         return;
@@ -147,11 +162,13 @@ void bounceOnWalls(float ballX, float ballY)
 void bounceOnPaddle(float ballX, float ballY, float paddleX)
 {
     if (ballY + BALL_SIZE >= 650 && ballY <= 664 &&
-        ballX + BALL_SIZE >= paddleX && ballX <= paddleX + 100 &&
+        ballX + BALL_SIZE >= paddleX &&
+        ballX <= paddleX + 100 &&
         ballSpeedY > 0)
     {
         float paddlewidth = 100;
-        float part = (ballX + BALL_SIZE / 2.f - paddleX) * 4.f / paddlewidth;
+        float part =
+            (ballX + BALL_SIZE / 2.f - paddleX) * 4.f / paddlewidth;
 
         if (part < 0)
             part = 0;
@@ -187,7 +204,8 @@ void checkBallLost(float paddleX, float& ballX, float& ballY)
 }
 
 // Function to update the game movements and collisions
-void updateGame(float& paddleX, float& ballX, float& ballY, int bricks[Rows][Cols], int& score)
+void updateGame(float& paddleX, float& ballX, float& ballY,
+    int bricks[Rows][Cols], int& score)
 {
     if (gameOver)
         return;
@@ -206,14 +224,28 @@ void updateGame(float& paddleX, float& ballX, float& ballY, int bricks[Rows][Col
 }
 
 // Function to check collision between ball and bricks
-bool checkBricks(float ballX, float ballY, int bricks[Rows][Cols], int& score)
+bool checkBricks(float ballX, float ballY,
+    int bricks[Rows][Cols], int& score)
 {
     bool touched = false;
     bool checked[Rows][Cols] = {};
 
     // Store the four corners of the ball
-    float cx[4] = { ballX, ballX + BALL_SIZE, ballX, ballX + BALL_SIZE };
-    float cy[4] = { ballY, ballY, ballY + BALL_SIZE, ballY + BALL_SIZE };
+    float cx[4] =
+    {
+        ballX,
+        ballX + BALL_SIZE,
+        ballX,
+        ballX + BALL_SIZE
+    };
+
+    float cy[4] =
+    {
+        ballY,
+        ballY,
+        ballY + BALL_SIZE,
+        ballY + BALL_SIZE
+    };
 
     for (int i = 0; i < 4; i++)
     {
@@ -248,9 +280,13 @@ bool checkBricks(float ballX, float ballY, int bricks[Rows][Cols], int& score)
 }
 
 // Function to save the current game progress
-void saveGame(int bricks[Rows][Cols], int score, float paddleX, float ballX, float ballY)
+void saveGame(int bricks[Rows][Cols], int score,
+    float paddleX, float ballX, float ballY)
 {
     std::ofstream out("savegame.txt");
+
+    if (!out.is_open())
+        return;
 
     out << score << " " << lives << " " << paddleX << " "
         << ballX << " " << ballY << " " << ballSpeedX << " "
@@ -267,18 +303,26 @@ void saveGame(int bricks[Rows][Cols], int score, float paddleX, float ballX, flo
 }
 
 // Function to load previously saved game progress
-bool loadGame(int bricks[Rows][Cols], int& score, float& paddleX, float& ballX, float& ballY)
+bool loadGame(int bricks[Rows][Cols], int& score,
+    float& paddleX, float& ballX, float& ballY)
 {
     std::ifstream in("savegame.txt");
 
     if (!(in >> score >> lives >> paddleX >> ballX >> ballY
         >> ballSpeedX >> ballSpeedY >> ballLaunched))
+    {
         return false;
+    }
 
     // Load all brick values
     for (int r = 0; r < Rows; r++)
+    {
         for (int c = 0; c < Cols; c++)
-            in >> bricks[r][c];
+        {
+            if (!(in >> bricks[r][c]))
+                return false;
+        }
+    }
 
     gameOver = false;
     playerWon = false;
@@ -295,7 +339,10 @@ void clearSave()
 // Main function to display and control the game
 int drawGame()
 {
-    sf::RenderWindow window(sf::VideoMode({ 600, 700 }), "Block Buster");
+    sf::RenderWindow window(
+        sf::VideoMode({ 600, 700 }),
+        "Block Buster"
+    );
 
     window.setFramerateLimit(60);
 
@@ -367,7 +414,13 @@ int drawGame()
     titleText.setPosition({ 100.f, 120.f });
 
     // Menu options
-    std::string menuItems[3] = { "New Game", "Continue", "Exit" };
+    std::string menuItems[3] =
+    {
+        "New Game",
+        "Continue",
+        "Exit"
+    };
+
     int menuChoice = 0;
     std::string menuMessage = "";
 
@@ -408,7 +461,8 @@ int drawGame()
             if (event->is<sf::Event::Closed>())
                 window.close();
 
-            else if (const auto* key = event->getIf<sf::Event::KeyPressed>())
+            else if (const auto* key =
+                event->getIf<sf::Event::KeyPressed>())
             {
                 if (key->code == sf::Keyboard::Key::Space)
                     pressedKey = LAUNCH;
@@ -455,20 +509,32 @@ int drawGame()
             {
                 if (menuChoice == 0)
                 {
-                    if (restartGame(Bricks, score, paddleX, ballX, ballY))
+                    if (restartGame(
+                        Bricks, score, paddleX, ballX, ballY))
+                    {
                         gameState = PLAYING;
+                    }
                     else
+                    {
                         menuMessage = "Bricks.txt not found!";
+                    }
                 }
                 else if (menuChoice == 1)
                 {
-                    if (loadGame(Bricks, score, paddleX, ballX, ballY))
+                    if (loadGame(
+                        Bricks, score, paddleX, ballX, ballY))
+                    {
                         gameState = PLAYING;
+                    }
                     else
+                    {
                         menuMessage = "No saved game";
+                    }
                 }
                 else
+                {
                     window.close();
+                }
             }
 
             break;
@@ -478,14 +544,17 @@ int drawGame()
             // Save game and return to menu when Escape is pressed
             if (pressedKey == ESCAPE)
             {
-                saveGame(Bricks, score, paddleX, ballX, ballY);
+                saveGame(
+                    Bricks, score, paddleX, ballX, ballY);
+
                 gameState = MENU;
                 menuMessage = "";
                 break;
             }
 
             // Update game movements
-            updateGame(paddleX, ballX, ballY, Bricks, score);
+            updateGame(
+                paddleX, ballX, ballY, Bricks, score);
 
             // Check if any bricks are left
             if (!gameOver)
@@ -493,9 +562,13 @@ int drawGame()
                 bool anyBrickLeft = false;
 
                 for (int r = 0; r < Rows; r++)
+                {
                     for (int c = 0; c < Cols; c++)
+                    {
                         if (Bricks[r][c] > 0)
                             anyBrickLeft = true;
+                    }
+                }
 
                 // Player wins when all bricks are destroyed
                 if (!anyBrickLeft)
@@ -527,9 +600,14 @@ int drawGame()
         }
 
         // Update lives and score
-        livesText.setString("Lives: " + std::to_string(lives));
-        scoreText.setString("Score: " + std::to_string(score));
-        Totalscore.setString("Total Score: " + std::to_string(score));
+        livesText.setString(
+            "Lives: " + std::to_string(lives));
+
+        scoreText.setString(
+            "Score: " + std::to_string(score));
+
+        Totalscore.setString(
+            "Total Score: " + std::to_string(score));
 
         // Draw background first
         window.clear();
@@ -540,19 +618,37 @@ int drawGame()
         {
             window.draw(titleText);
 
-            // Display menu options
+            // Display menu options with background highlight
             for (int i = 0; i < 3; i++)
             {
                 sf::Text item(font, menuItems[i], 32);
-                item.setPosition({ 210.f, 260.f + i * 60.f });
 
+                item.setPosition({
+                    220.f,
+                    260.f + i * 60.f
+                    });
+
+                // Highlight selected option
                 if (i == menuChoice)
                 {
-                    item.setString("> " + menuItems[i]);
-                    item.setFillColor(sf::Color::Yellow);
+                    sf::RectangleShape highlight({ 200.f, 45.f });
+
+                    highlight.setPosition({
+                        200.f,
+                        255.f + i * 60.f
+                        });
+
+                    highlight.setFillColor(
+                        sf::Color(0, 255, 255, 180));
+
+                    window.draw(highlight);
+
+                    item.setFillColor(sf::Color::Black);
                 }
                 else
+                {
                     item.setFillColor(sf::Color::White);
+                }
 
                 window.draw(item);
             }
@@ -561,8 +657,10 @@ int drawGame()
             if (menuMessage != "")
             {
                 sf::Text msg(font, menuMessage, 24);
+
                 msg.setFillColor(sf::Color::Red);
                 msg.setPosition({ 200.f, 460.f });
+
                 window.draw(msg);
             }
         }
@@ -573,11 +671,21 @@ int drawGame()
             {
                 for (int c = 0; c < Cols; c++)
                 {
-                    if (Bricks[r][c] == 0)
+                    if (Bricks[r][c] <= 0)
                         continue;
 
-                    brick.setFillColor(colors[Bricks[r][c]]);
-                    brick.setPosition({ c * BRICK_W + 1, BRICKS_Y + r * BRICK_H + 1 });
+                    // Select brick color safely
+                    int colorIndex = Bricks[r][c] - 1;
+
+                    if (colorIndex > 3)
+                        colorIndex = 3;
+
+                    brick.setFillColor(colors[colorIndex]);
+
+                    brick.setPosition({
+                        c * BRICK_W + 1,
+                        BRICKS_Y + r * BRICK_H + 1
+                        });
 
                     window.draw(brick);
                 }
@@ -620,5 +728,6 @@ int drawGame()
 int main()
 {
     drawGame();
+
     return 0;
 }
