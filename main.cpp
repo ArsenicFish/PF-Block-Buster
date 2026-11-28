@@ -10,6 +10,7 @@ float ballSpeedX = 0;
 float ballSpeedY = 0;
 const int Rows = 8;
 const int Cols = 10;
+const int BALL_SIZE = 16;
 int lives = 3;
 bool gameOver = false;
 
@@ -46,7 +47,7 @@ bool restartGame(int bricks[Rows][Cols], int& score, float& paddleX, float& ball
     score = 0;
 
     paddleX = 250.f;
-    ballX = paddleX + 44.f;
+    ballX = paddleX + 50.f - BALL_SIZE / 2.f;
     ballY = 630.f;
 
     std::ifstream file("Bricks.txt");
@@ -70,12 +71,8 @@ bool restartGame(int bricks[Rows][Cols], int& score, float& paddleX, float& ball
     return true;
 }
 
-// Function to update the game movements and collisions
-void updateGame(float& paddleX, float& ballX, float& ballY, int bricks[Rows][Cols], int& score)
+void movePaddle(float& paddleX)
 {
-    if (gameOver)
-        return;
-
     // Move paddle using arrow keys or A and D
     if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Left) ||
         sf::Keyboard::isKeyPressed(sf::Keyboard::Key::A))
@@ -91,15 +88,16 @@ void updateGame(float& paddleX, float& ballX, float& ballY, int bricks[Rows][Col
 
     if (paddleX > 500)
         paddleX = 500;
+}
 
-    // Keep ball on the paddle before launching
-    if (!ballLaunched)
-    {
-        ballX = paddleX + 44.f;
-        ballY = 630.f;
-    }
+void placeBallOnPaddle(float paddleX, float& ballX, float& ballY)
+{
+    ballX = paddleX + 50.f - BALL_SIZE / 2.f;
+    ballY = 630.f;
+}
 
-    // Launch ball when Space is pressed
+void launchBall()
+{
     if (pressedKey == LAUNCH && !ballLaunched)
     {
         ballLaunched = true;
@@ -111,42 +109,49 @@ void updateGame(float& paddleX, float& ballX, float& ballY, int bricks[Rows][Col
         else
             ballSpeedX = -3;
     }
+}
 
-    // Move ball and check brick collisions
-    if (ballLaunched)
+void moveBall(float& ballX, float& ballY, int bricks[Rows][Cols], int& score)
+{
+    if (!ballLaunched)
+        return;
+
+    ballX += ballSpeedX;
+
+    if (checkBricks(ballX, ballY, bricks, score))
     {
-        ballX += ballSpeedX;
-
-        if (checkBricks(ballX, ballY, bricks, score))
-        {
-            ballX -= ballSpeedX;
-            ballSpeedX = -ballSpeedX;
-        }
-
-        ballY += ballSpeedY;
-
-        if (checkBricks(ballX, ballY, bricks, score))
-        {
-            ballY -= ballSpeedY;
-            ballSpeedY = -ballSpeedY;
-        }
+        ballX -= ballSpeedX;
+        ballSpeedX = -ballSpeedX;
     }
 
+    ballY += ballSpeedY;
+
+    if (checkBricks(ballX, ballY, bricks, score))
+    {
+        ballY -= ballSpeedY;
+        ballSpeedY = -ballSpeedY;
+    }
+}
+
+void bounceOnWalls(float ballX, float ballY)
+{
     // Right and left boundary limits for ball
-    if (ballX <= 0.f || ballX >= 586)
+    if (ballX <= 0.f || ballX >= 600 - BALL_SIZE)
         ballSpeedX = -ballSpeedX;
 
     // Top boundary for ball
     if (ballY <= 0)
         ballSpeedY = -ballSpeedY;
+}
 
-    // Ball collision with paddle
-    if (ballY + 16 >= 650 && ballY <= 664 &&
-        ballX + 16 >= paddleX && ballX <= paddleX + 100 &&
+void bounceOnPaddle(float ballX, float ballY, float paddleX)
+{
+    if (ballY + BALL_SIZE >= 650 && ballY <= 664 &&
+        ballX + BALL_SIZE >= paddleX && ballX <= paddleX + 100 &&
         ballSpeedY > 0)
     {
         float paddlewidth = 100;
-        float part = (ballX + 8.f - paddleX) * 4.f / paddlewidth;
+        float part = (ballX + BALL_SIZE / 2.f - paddleX) * 4.f / paddlewidth;
 
         if (part < 0)
             part = 0;
@@ -157,8 +162,10 @@ void updateGame(float& paddleX, float& ballX, float& ballY, int bricks[Rows][Col
         ballSpeedX = (part - 2) * 3;
         ballSpeedY = -5;
     }
+}
 
-    // Ball falls below the screen
+void checkBallLost(float paddleX, float& ballX, float& ballY)
+{
     if (ballY > 700 && ballLaunched)
     {
         lives--;
@@ -174,13 +181,29 @@ void updateGame(float& paddleX, float& ballX, float& ballY, int bricks[Rows][Col
             ballSpeedX = 0;
             ballSpeedY = 0;
 
-            ballX = paddleX + 44.f;
-            ballY = 630.f;
+            placeBallOnPaddle(paddleX, ballX, ballY);
         }
     }
 }
 
-const int BALL_SIZE = 16.f;
+// Function to update the game movements and collisions
+void updateGame(float& paddleX, float& ballX, float& ballY, int bricks[Rows][Cols], int& score)
+{
+    if (gameOver)
+        return;
+
+    movePaddle(paddleX);
+
+    // Keep ball on the paddle before launching
+    if (!ballLaunched)
+        placeBallOnPaddle(paddleX, ballX, ballY);
+
+    launchBall();
+    moveBall(ballX, ballY, bricks, score);
+    bounceOnWalls(ballX, ballY);
+    bounceOnPaddle(ballX, ballY, paddleX);
+    checkBallLost(paddleX, ballX, ballY);
+}
 
 // Function to check collision between ball and bricks
 bool checkBricks(float ballX, float ballY, int bricks[Rows][Cols], int& score)
@@ -298,7 +321,7 @@ int drawGame()
 
     // Create paddle and ball shapes
     sf::RectangleShape paddle({ 100.f, 14.f });
-    sf::CircleShape ball(8.f);
+    sf::CircleShape ball(BALL_SIZE / 2.f);
 
     // Font for displaying game information
     sf::Font font;
