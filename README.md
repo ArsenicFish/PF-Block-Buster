@@ -18,7 +18,7 @@ Use the UP and DOWN arrow keys to navigate.
 The New Game option will start a new game from scratch.
 The Continue option will resume the Game.
 The Exit option will close the window.
-The New Game option will start the game.
+
 
 <img width="475" height="580" alt="Screenshot 2026-11-29 163252" src="https://github.com/user-attachments/assets/ddd885e5-67c9-4162-b811-a417610d978f" />
 
