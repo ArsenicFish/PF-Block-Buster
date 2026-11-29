@@ -349,7 +349,7 @@ int drawGame()
     // Background image
     sf::Texture backgroundTexture;
 
-    if (!backgroundTexture.loadFromFile("background.png"))
+    if (!backgroundTexture.loadFromFile("background.jpg"))
     {
         std::cout << "Background image not found!";
         return 0;
@@ -433,7 +433,7 @@ int drawGame()
     sf::Color colors[4] =
     {
         sf::Color(0, 255, 255),
-        sf::Color(0, 150, 255),
+        sf::Color(209, 0, 0),
         sf::Color(180, 0, 255),
         sf::Color(255, 50, 100)
     };
