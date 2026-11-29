@@ -1,5 +1,5 @@
 # This is the First semester project of Programming Fundamentals.
-
+Group Name::Err_404
 The three contributers are::
 
 1. Zayd Abdullah (ArsenicFish) (26L-0522) 
@@ -27,6 +27,6 @@ The Exit option will close the window.
 Use the Right and Left or A and D keys to move the paddle.
 Press Spacebar to launch the ball.
 You only have 3 lives.
-Will you be able to destry all the Bricks? 
+Will you be able to destroy all the Bricks? 
 
 
