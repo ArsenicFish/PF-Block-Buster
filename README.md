@@ -1,5 +1,6 @@
 # This is the First semester project of Programming Fundamentals.
-Group Name::Err_404
+Group Name::Err_404.
+
 The three contributers are::
 
 1. Zayd Abdullah (ArsenicFish) (26L-0522) 
